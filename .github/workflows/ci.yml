@@ -27,7 +27,7 @@ jobs:
         if: failure()
         run: docker compose logs
   
-    build-and-push:
+  build-and-push:
     needs: test
     runs-on: ubuntu-24.04
     permissions:
