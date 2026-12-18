@@ -1,8 +1,10 @@
 from datetime import datetime, timezone
-
+from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
+
+log_attempts = Counter("log_attempts", "<opis>", ["found"])
 
 @app.post("/log")
 def log_attempt():
@@ -14,8 +16,14 @@ def log_attempt():
         "found": bool(data.get("found")),
     }
     print(f"log: {entry}", flush=True)
+    log_attempts.labels(found="true" if entry["found"] else "false").inc()
     return jsonify({"status": "logged"}), 201
 
 @app.get("/health")
 def health():
     return jsonify({"status": "ok"})
+
+@app.get("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
+
